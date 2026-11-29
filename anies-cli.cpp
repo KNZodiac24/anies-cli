@@ -289,7 +289,7 @@ void verificar_version_disponible() {
 
         asio::io_context ctx {};
 #if defined(__linux__)
-        const std::vector<std::string> args {
+        bp::process proc {ctx, "/usr/bin/bash", {
             "-c",
             "curl http://0.0.0.0:8000/anies-cli-prueba.tar.gz -o anies-cli.tar.gz >/dev/null 2>&1 && "s+
             "ANIES_CLI_PATH_EXE=$(command -v -- anies-cli) && "+
@@ -297,9 +297,15 @@ void verificar_version_disponible() {
             "tar -xzf ./anies-cli.tar.gz -C $ANIES_CLI_PATH && "+
             "rm ./anies-cli.tar.gz && "+
             "exit 0"
-        };
-        bp::process proc {ctx, "/usr/bin/bash", args};
+        }};
 #elif defined(_WIN32)
+        bp::process proc {ctx, bp::environment::find_executable("pwsh.exe"), {
+            "-c",
+            "Invoke-WebRequest -Uri http://localhost:8000/anies-cli-prueba.zip -OutFile anies-cli.zip; "s+
+            "$ANIES_CLI_PATH = (Get-Command anies-cli).Source -replace 'anies-cli.exe', ''; "+
+            "Expand-Archive -Path anies-cli.zip -DestinationPath $ANIES_CLI_PATH -Force; "+
+            "rm anies-cli.zip"
+        }};
 #endif
         proc.detach();
 #endif
