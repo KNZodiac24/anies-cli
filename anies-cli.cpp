@@ -281,17 +281,16 @@ void verificar_version_disponible() {
         std::cout << "El programa está actualizado \\(^_^)/\n";
     } else {
         std::cout << "Hay una nueva versión disponible (" << ultima_version << ").\n"
-                  << "Descargando e instalando la nueva versión...\n";
+                  << "Descargando e instalando la última versión...\n";
 #if (defined(__linux__) && !defined(__ANDROID__)) || defined(_WIN32)
         namespace bp = boost::process::v2;
         namespace asio = boost::asio;
-        using namespace std::string_literals;
 
         asio::io_context ctx {};
 #if defined(__linux__)
         bp::process proc {ctx, "/usr/bin/bash", {
             "-c",
-            "curl http://0.0.0.0:8000/anies-cli-prueba.tar.gz -o anies-cli.tar.gz >/dev/null 2>&1 && "s+
+            "curl -L https://github.com/KNZodiac24/anies-cli/releases/download/v"+ultima_version+"/anies-cli_"+ultima_version+"_linux_x86_64.tar.gz -o anies-cli.tar.gz >/dev/null 2>&1 && "+
             "ANIES_CLI_PATH_EXE=$(command -v -- anies-cli) && "+
             "ANIES_CLI_PATH=$(dirname -- $ANIES_CLI_PATH_EXE) && "+
             "tar -xzf ./anies-cli.tar.gz -C $ANIES_CLI_PATH && "+
@@ -301,7 +300,7 @@ void verificar_version_disponible() {
 #elif defined(_WIN32)
         bp::process proc {ctx, bp::environment::find_executable("pwsh.exe"), {
             "-c",
-            "Invoke-WebRequest -Uri http://localhost:8000/anies-cli-prueba.zip -OutFile anies-cli.zip; "s+
+            "Invoke-WebRequest -Uri https://github.com/KNZodiac24/anies-cli/releases/download/v"+ultima_version+"/anies-cli_"+ultima_version+"_windows_x86_64.zip -OutFile anies-cli.zip; "+
             "$ANIES_CLI_PATH = (Get-Command anies-cli).Source -replace 'anies-cli.exe', ''; "+
             "Expand-Archive -Path anies-cli.zip -DestinationPath $ANIES_CLI_PATH -Force; "+
             "rm anies-cli.zip"
@@ -310,6 +309,32 @@ void verificar_version_disponible() {
         proc.detach();
 #endif
 #if defined(__ANDROID__)
+        constexpr const char* ejecutable { "/data/data/com.termux/files/usr/bin/bash" };
+
+        const std::string script {
+            "curl -L https://github.com/KNZodiac24/anies-cli/releases/download/v"+ultima_version+"/anies-cli_"+ultima_version+"_android_aarch64.tar.gz -o anies-cli.tar.gz >/dev/null 2>&1 && "+
+            "ANIES_CLI_PATH_EXE=$(command -v -- anies-cli) && "+
+            "ANIES_CLI_PATH=$(dirname -- $ANIES_CLI_PATH_EXE) && "+
+            "tar -xzf ./anies-cli.tar.gz -C $ANIES_CLI_PATH && "+
+            "rm ./anies-cli.tar.gz && "+
+            "exit 0"
+        };
+
+        std::vector<std::string> comando_completo {
+            ejecutable,
+            "-c",
+            script
+        };
+
+        std::vector<char*> argv {};
+        argv.reserve(comando_completo.size() + 1);
+
+        for (auto& arg: comando_completo) {
+            argv.emplace_back(arg.data());
+        }
+        argv.emplace_back(nullptr);
+
+        execv(ejecutable, argv.data());
 #endif
     }
 }
@@ -993,9 +1018,9 @@ void reproducir(const std::vector<std::string>& links_video_episodio) {
     limpiar_consola();
 
     if (TOTAL_EPISODIOS_ANIME == 1) {
-        CONTAINER_CONSOLA->Add(texto_en_tui("❭❭❭❭❭ Reproduciendo "+TITULO_SELECCIONADO+" ❬❬❬❬❬"));
+        CONTAINER_CONSOLA->Add(texto_en_tui("Reproduciendo "+TITULO_SELECCIONADO));
     } else {
-        CONTAINER_CONSOLA->Add(texto_en_tui("❭❭❭❭❭ Reproduciendo episodio "+std::to_string(EPISODIO)+" de "+TITULO_SELECCIONADO+" ❬❬❬❬❬"));
+        CONTAINER_CONSOLA->Add(texto_en_tui("Reproduciendo episodio "+std::to_string(EPISODIO)+" de "+TITULO_SELECCIONADO));
     }
     CONTAINER_CONSOLA->Add(ftxui::Renderer([]{ return ftxui::separator(); }));
 
