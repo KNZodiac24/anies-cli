@@ -57,7 +57,7 @@ R"(anies-cli [OPCIONES] [BÚSQUEDA]
         -e <número>             Especificar un número de episodio a reproducir
         --dub                   Reproducir la versión con doblaje en vez de la subtitulada
         -v, --version           Mostrar la versión del programa
-        -u                      Verificar si el programa tiene una nueva versión disponible
+        -u                      Actualizar el programa a la última versión disponible
 
     Ejemplos de uso:
         anies-cli one piece
@@ -68,7 +68,9 @@ R"(anies-cli [OPCIONES] [BÚSQUEDA]
     Notas:
     - En caso de no existir la versión con doblaje al utilizar --dub, se utilizará la
       versión subtitulada. De forma similar, cuando no se especifique esta opción, se
-      utilizará la versión con doblaje si no existe la versión subtitulada.)" << '\n';
+      utilizará la versión con doblaje si no existe la versión subtitulada.
+    - Actualizar con -u puede requerir permisos de root/admin según la ruta donde se
+      encuentre el programa.)" << '\n';
 }
 
 // De: https://stackoverflow.com/questions/46479513/trim-matching-characters-from-start-or-end-of-string-c
@@ -100,7 +102,7 @@ std::string encodeURIComponent(const std::string& decoded) {
 
 bool verificar_argumento_numerico(const std::string& arg);
 
-void verificar_version_disponible();
+void actualizar_programa();
 
 void validar_titulo_anime();
 
@@ -182,7 +184,7 @@ int main(int argc, char *argv[]) {
             }
         }
         if (op == "-u") {
-            verificar_version_disponible();
+            actualizar_programa();
             return EXIT_SUCCESS;
         }
         if (op == "--dub") {
@@ -268,7 +270,7 @@ bool verificar_argumento_numerico(const std::string& arg) {
     return false;
 }
 
-void verificar_version_disponible() {
+void actualizar_programa() {
     constexpr auto busqueda_nombre_version { ctre::search<"\"name\": \"v[0-9]+\\.[0-9]+\\.[0-9]+\""> };
 
     const std::string res { consultar_sitio("https://api.github.com/repos/KNZodiac24/anies-cli/releases/latest") };
