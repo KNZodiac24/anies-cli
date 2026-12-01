@@ -295,8 +295,8 @@ void actualizar_programa() {
             "curl -L https://github.com/KNZodiac24/anies-cli/releases/download/v"+ultima_version+"/anies-cli_"+ultima_version+"_linux_x86_64.tar.gz -o anies-cli.tar.gz >/dev/null 2>&1 && "+
             "ANIES_CLI_PATH_EXE=$(command -v -- anies-cli) && "+
             "ANIES_CLI_PATH=$(dirname -- $ANIES_CLI_PATH_EXE) && "+
-            "tar -xzf ./anies-cli.tar.gz -C $ANIES_CLI_PATH && "+
-            "rm ./anies-cli.tar.gz && "+
+            "tar -xzf ./anies-cli.tar.gz -C $ANIES_CLI_PATH; "+
+            "rm ./anies-cli.tar.gz; "+
             "exit 0"
         }};
 #elif defined(_WIN32)
@@ -317,8 +317,8 @@ void actualizar_programa() {
             "curl -L https://github.com/KNZodiac24/anies-cli/releases/download/v"+ultima_version+"/anies-cli_"+ultima_version+"_android_aarch64.tar.gz -o anies-cli.tar.gz >/dev/null 2>&1 && "+
             "ANIES_CLI_PATH_EXE=$(command -v -- anies-cli) && "+
             "ANIES_CLI_PATH=$(dirname -- $ANIES_CLI_PATH_EXE) && "+
-            "tar -xzf ./anies-cli.tar.gz -C $ANIES_CLI_PATH && "+
-            "rm ./anies-cli.tar.gz && "+
+            "tar -xzf ./anies-cli.tar.gz -C $ANIES_CLI_PATH; "+
+            "rm ./anies-cli.tar.gz; "+
             "exit 0"
         };
 
