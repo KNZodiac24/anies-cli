@@ -136,7 +136,7 @@ OpcionReproduccion controlar_opciones_reproduccion();
 
 //////// Main ////////
 
-constexpr std::string VERSION_PROGRAMA { "1.0.7" };
+constexpr std::string VERSION_PROGRAMA { "1.6.4" };
 const std::string SITIO_ANIME { "https://animeav1.com/" };
 constinit std::string ANIME {};
 constinit std::string TITULO_SELECCIONADO {};
@@ -282,8 +282,7 @@ void actualizar_programa() {
     if (ultima_version == VERSION_PROGRAMA) {
         std::cout << "El programa está actualizado \\(^_^)/\n";
     } else {
-        std::cout << "Hay una nueva versión disponible (" << ultima_version << ").\n"
-                  << "Descargando e instalando la última versión...\n";
+        std::cout << "Descargando e instalando la última versión disponible ("+ultima_version+")...\n";
 #if (defined(__linux__) && !defined(__ANDROID__)) || defined(_WIN32)
         namespace bp = boost::process::v2;
         namespace asio = boost::asio;
