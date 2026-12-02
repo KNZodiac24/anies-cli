@@ -784,21 +784,13 @@ std::vector<std::string> obtener_links_video(const std::unordered_map<std::strin
                     {"referer: https://animeav1.uns.bio/", "sec-fetch-dest: empty", "sec-fetch-mode: cors", "sec-fetch-site: same-origin"},
                     true
                 )};
-#if defined(__ANDROID__)
-                constexpr auto busqueda_hex { ctre::search<"X\\-Tracking: [0-9a-f]+"> };
-#else
-                constexpr auto busqueda_hex { ctre::search<"x\\-tracking: [0-9a-f]+"> };
-#endif
+                constexpr auto busqueda_hex { ctre::search<"[xX]\\-[tT]racking: [0-9a-f]+"> };
                 const auto b_hex { busqueda_hex(res_hex) };
                 if (!b_hex) continue;
 
                 std::string hex { b_hex.to_string() };
                 if (hex.empty()) continue;
-#if defined(__ANDROID__)
-                hex = std::regex_replace(hex, std::regex{"X\\-Tracking: "}, "");
-#else
-                hex = std::regex_replace(hex, std::regex{"x\\-tracking: "}, "");
-#endif
+                hex = std::regex_replace(hex, std::regex{"[xX]\\-[tT]racking: "}, "");
                 constexpr auto match_hex { ctre::match<"^[0-9a-f]+$"> };
                 if (!match_hex(hex)) continue;
 
