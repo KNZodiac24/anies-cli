@@ -42,7 +42,7 @@ anies-cli [OPCIONES] [BÚSQUEDA]
 
 #### Características
 
-- La herramienta hace scraping de Animeav1 para obtener la información. De momento se buscan los videos solo de dos servidores de los varios que ofrece la página; para versiones futuras se irán añadiendo más para asegurar lo mejor posible la disponibilidad de reproducción.
+- La herramienta hace scraping de Animeav1 para obtener la información. Se buscan los videos de 3 servidores de los varios que ofrece la página; para versiones futuras se espera añadir más para asegurar lo mejor posible la disponibilidad de reproducción.
 - Se puede especificar en la misma línea de comandos:
     - Un número de episodio a reproducir.
     - Reproducir la versión con doblaje (si está disponible).
