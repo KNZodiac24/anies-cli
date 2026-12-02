@@ -103,8 +103,8 @@ Se puede actualizar automáticamente el programa ejecutando `anies-cli -u`.
 
 > [!IMPORTANT]
 > En Linux y Windows, al utilizar `-u` para actualizar, puede que se necesiten permisos de root/admin dependiendo la ruta del PATH a la que se haya añadido el ejecutable. Lo más conveniente es colocarlo en una ruta donde no se necesiten permisos elevados; pero en caso de haberse añadido a una ruta de ese tipo, se debe:
-    - En Linux: ejecutar con `sudo`.
-    - En Windows: lo más fácil es abrir la terminal como administrador y ahí ejecutar normalmente `anies-cli -u`.
+> - En Linux: ejecutar con `sudo`.
+> - En Windows: lo más fácil es abrir la terminal como administrador y ahí ejecutar normalmente `anies-cli -u`.
 
 Luego de haber ejecutado la actualización, verificar que haya sido exitosa con `anies-cli -v`.
 
