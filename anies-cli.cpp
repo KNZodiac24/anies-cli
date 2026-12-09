@@ -141,7 +141,8 @@ const std::string SITIO_ANIME { "https://animeav1.com/" };
 constinit std::string ANIME {};
 constinit std::string TITULO_SELECCIONADO {};
 constinit int TOTAL_EPISODIOS_ANIME {};
-constinit int EPISODIO {};
+constinit int EPISODIO_ACTUAL {};
+constinit int EPISODIO_FINAL {};
 constinit bool USAR_VERSION_DOBLAJE {};
 // Para la reutilización de variables de la TUI
 auto CONSOLA { ftxui::App::Fullscreen() };
@@ -174,7 +175,7 @@ int main(int argc, char *argv[]) {
         }
         if (op == "-e") {
             if (static_cast<int>(i+1) < argc && verificar_argumento_numerico(argumentos[i+1])) {
-                EPISODIO = std::stoi(argumentos[i+1]);
+                EPISODIO_ACTUAL = std::stoi(argumentos[i+1]);
                 argumentos.erase(std::remove(argumentos.begin(), argumentos.end(), argumentos[i+1]), argumentos.cend());
                 continue;
             } else {
@@ -221,15 +222,17 @@ int main(int argc, char *argv[]) {
         while (opcion_reproduccion != OpcionReproduccion::SALIR) {
             if (opcion_reproduccion == OpcionReproduccion::SELECCIONAR_EPISODIO) seleccionar_episodio(respuesta_titulo_seleccionado);
 
-            const std::string link_episodio_seleccionado { link_titulo_seleccionado+'/'+std::to_string(EPISODIO) };
+            for (int ep_actual { EPISODIO_ACTUAL }; ep_actual <= EPISODIO_FINAL; ++ep_actual) {
+                const std::string link_episodio_seleccionado { link_titulo_seleccionado+'/'+std::to_string(ep_actual) };
 
-            const std::string respuesta_episodio_seleccionado { consultar_sitio(link_episodio_seleccionado) };
+                const std::string respuesta_episodio_seleccionado { consultar_sitio(link_episodio_seleccionado) };
 
-            const std::unordered_map<std::string, std::string> servers_con_links { generar_servers_con_links(respuesta_episodio_seleccionado) };
+                const std::unordered_map<std::string, std::string> servers_con_links { generar_servers_con_links(respuesta_episodio_seleccionado) };
 
-            const std::vector<std::string> links_video_episodio { obtener_links_video(servers_con_links) };
+                const std::vector<std::string> links_video_episodio { obtener_links_video(servers_con_links) };
 
-            reproducir(links_video_episodio);
+                reproducir(links_video_episodio);
+            }
 
             opcion_reproduccion = controlar_opciones_reproduccion();
         }
@@ -604,9 +607,9 @@ void seleccionar_episodio(const std::string& respuesta_titulo_seleccionado) {
         TOTAL_EPISODIOS_ANIME = std::stoi(r);
     }
 
-    if (!EPISODIO) {
+    if (!EPISODIO_ACTUAL) {
         if (TOTAL_EPISODIOS_ANIME == 1) {
-            EPISODIO = 1;
+            EPISODIO_ACTUAL = 1;
             return;
         }
 
@@ -657,11 +660,13 @@ void seleccionar_episodio(const std::string& respuesta_titulo_seleccionado) {
             throw std::runtime_error("\nIngreso de episodio cancelado. Saliendo del programa.\n");
         }
 
-        if (verificar_argumento_numerico(temp_episodio)) EPISODIO = std::stoi(temp_episodio);
+        if (verificar_argumento_numerico(temp_episodio)) EPISODIO_ACTUAL = std::stoi(temp_episodio);
         else throw std::runtime_error("");
     }
 
-    if (EPISODIO > TOTAL_EPISODIOS_ANIME) {
+    if (!EPISODIO_FINAL) EPISODIO_FINAL = EPISODIO_ACTUAL;
+
+    if (EPISODIO_FINAL > TOTAL_EPISODIOS_ANIME) {
         throw std::runtime_error("Error: El número de episodio ingresado es mayor al total de disponibles ("
                                  +std::to_string(TOTAL_EPISODIOS_ANIME)+") en "+TITULO_SELECCIONADO+'\n');
     }
@@ -1013,7 +1018,7 @@ void reproducir(const std::vector<std::string>& links_video_episodio) {
     if (TOTAL_EPISODIOS_ANIME == 1) {
         CONTAINER_CONSOLA->Add(texto_en_tui("Reproduciendo "+TITULO_SELECCIONADO));
     } else {
-        CONTAINER_CONSOLA->Add(texto_en_tui("Reproduciendo episodio "+std::to_string(EPISODIO)+" de "+TITULO_SELECCIONADO));
+        CONTAINER_CONSOLA->Add(texto_en_tui("Reproduciendo episodio "+std::to_string(EPISODIO_ACTUAL)+" de "+TITULO_SELECCIONADO));
     }
     CONTAINER_CONSOLA->Add(ftxui::Renderer([]{ return ftxui::separator(); }));
 
@@ -1169,8 +1174,8 @@ OpcionReproduccion controlar_opciones_reproduccion() {
     int indice_seleccion_opcion {};
     std::vector<std::string> opciones_reproduccion {};
 
-    if (EPISODIO < TOTAL_EPISODIOS_ANIME) opciones_reproduccion.emplace_back("Siguiente episodio");
-    if (EPISODIO > 1) opciones_reproduccion.emplace_back("Episodio anterior");
+    if (EPISODIO_ACTUAL < TOTAL_EPISODIOS_ANIME) opciones_reproduccion.emplace_back("Siguiente episodio");
+    if (EPISODIO_ACTUAL > 1) opciones_reproduccion.emplace_back("Episodio anterior");
     opciones_reproduccion.emplace_back("Repetir episodio");
     if (TOTAL_EPISODIOS_ANIME > 1) opciones_reproduccion.emplace_back("Seleccionar episodio");
     opciones_reproduccion.emplace_back("Salir");
@@ -1205,19 +1210,19 @@ OpcionReproduccion controlar_opciones_reproduccion() {
 
     OpcionReproduccion opcion_reproduccion {};
 
-    if (EPISODIO == 1 && EPISODIO == TOTAL_EPISODIOS_ANIME) {
+    if (EPISODIO_ACTUAL == 1 && EPISODIO_ACTUAL == TOTAL_EPISODIOS_ANIME) {
         switch (indice_seleccion_opcion) {
             case 0: opcion_reproduccion = OpcionReproduccion::REPETIR_EPISODIO; break;
             case 1: opcion_reproduccion = OpcionReproduccion::SALIR; break;
         }
-    } else if (EPISODIO == 1 && EPISODIO < TOTAL_EPISODIOS_ANIME) {
+    } else if (EPISODIO_ACTUAL == 1 && EPISODIO_ACTUAL < TOTAL_EPISODIOS_ANIME) {
         switch (indice_seleccion_opcion) {
             case 0: opcion_reproduccion = OpcionReproduccion::SIGUIENTE_EPISODIO; break;
             case 1: opcion_reproduccion = OpcionReproduccion::REPETIR_EPISODIO; break;
             case 2: opcion_reproduccion = OpcionReproduccion::SELECCIONAR_EPISODIO; break;
             case 3: opcion_reproduccion = OpcionReproduccion::SALIR; break;
         }
-    } else if (EPISODIO > 1 && EPISODIO < TOTAL_EPISODIOS_ANIME) {
+    } else if (EPISODIO_ACTUAL > 1 && EPISODIO_ACTUAL < TOTAL_EPISODIOS_ANIME) {
         switch (indice_seleccion_opcion) {
             case 0: opcion_reproduccion = OpcionReproduccion::SIGUIENTE_EPISODIO; break;
             case 1: opcion_reproduccion = OpcionReproduccion::EPISODIO_ANTERIOR; break;
@@ -1225,7 +1230,7 @@ OpcionReproduccion controlar_opciones_reproduccion() {
             case 3: opcion_reproduccion = OpcionReproduccion::SELECCIONAR_EPISODIO; break;
             case 4: opcion_reproduccion = OpcionReproduccion::SALIR; break;
         }
-    } else if (EPISODIO == TOTAL_EPISODIOS_ANIME) {
+    } else if (EPISODIO_ACTUAL == TOTAL_EPISODIOS_ANIME) {
         switch (indice_seleccion_opcion) {
             case 0: opcion_reproduccion = OpcionReproduccion::EPISODIO_ANTERIOR; break;
             case 1: opcion_reproduccion = OpcionReproduccion::REPETIR_EPISODIO; break;
@@ -1235,11 +1240,13 @@ OpcionReproduccion controlar_opciones_reproduccion() {
     }
 
     switch (opcion_reproduccion) {
-        case OpcionReproduccion::EPISODIO_ANTERIOR: EPISODIO -= 1; break;
-        case OpcionReproduccion::SIGUIENTE_EPISODIO: EPISODIO += 1; break;
-        case OpcionReproduccion::SELECCIONAR_EPISODIO: EPISODIO = 0; break;
+        case OpcionReproduccion::EPISODIO_ANTERIOR: EPISODIO_ACTUAL -= 1; break;
+        case OpcionReproduccion::SIGUIENTE_EPISODIO: EPISODIO_ACTUAL += 1; break;
+        case OpcionReproduccion::SELECCIONAR_EPISODIO: EPISODIO_ACTUAL = 0; break;
         default: break;
     }
+
+    EPISODIO_FINAL = EPISODIO_ACTUAL;
 
     return opcion_reproduccion;
 }
