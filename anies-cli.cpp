@@ -174,10 +174,37 @@ int main(int argc, char *argv[]) {
             return EXIT_SUCCESS;
         }
         if (op == "-e") {
-            if (static_cast<int>(i+1) < argc && verificar_argumento_numerico(argumentos[i+1])) {
-                EPISODIO_ACTUAL = std::stoi(argumentos[i+1]);
-                argumentos.erase(std::remove(argumentos.begin(), argumentos.end(), argumentos[i+1]), argumentos.cend());
-                continue;
+            if (constexpr auto match_episodio { ctre::match<"^[0-9]+$"> }; static_cast<int>(i+1) < argc && match_episodio(argumentos[i+1])) {
+                if (verificar_argumento_numerico(argumentos[i+1])) {
+                    EPISODIO_ACTUAL = std::stoi(argumentos[i+1]);
+                    argumentos.erase(std::remove(argumentos.begin(), argumentos.end(), argumentos[i+1]), argumentos.cend());
+                    continue;
+                } else {
+                    std::cerr << "Por favor, especifica el número de episodio correctamente.\n\n";
+                    mostrar_ayuda();
+                    return EXIT_FAILURE;
+                }
+            } else if (constexpr auto match_rango { ctre::match<"^[0-9]+\\-[0-9]+$"> }; static_cast<int>(i+1) < argc && match_rango(argumentos[i+1])) {
+                const std::size_t indice_guion { argumentos[i+1].find_first_of('-') };
+                const std::string ep_min { argumentos[i+1].substr(0, indice_guion) };
+                const std::string ep_max { argumentos[i+1].substr(indice_guion+1, argumentos[i+1].size()-1) };
+
+                if (verificar_argumento_numerico(ep_min) && verificar_argumento_numerico(ep_max)) {
+                    EPISODIO_ACTUAL = std::stoi(ep_min);
+                    EPISODIO_FINAL = std::stoi(ep_max);
+                    if (EPISODIO_ACTUAL < EPISODIO_FINAL) {
+                        argumentos.erase(std::remove(argumentos.begin(), argumentos.end(), argumentos[i+1]), argumentos.cend());
+                        continue;
+                    } else {
+                        std::cerr << "Error: El episodio inicial del rango debe ser menor al episodio final.\n";
+                        mostrar_ayuda();
+                        return EXIT_FAILURE;
+                    }
+                } else {
+                    std::cerr << "Por favor, especifica el número de episodio correctamente.\n\n";
+                    mostrar_ayuda();
+                    return EXIT_FAILURE;
+                }
             } else {
                 std::cerr << "Por favor, especifica el número de episodio correctamente.\n\n";
                 mostrar_ayuda();
@@ -223,7 +250,10 @@ int main(int argc, char *argv[]) {
             if (opcion_reproduccion == OpcionReproduccion::SELECCIONAR_EPISODIO) seleccionar_episodio(respuesta_titulo_seleccionado);
 
             for (int ep_actual { EPISODIO_ACTUAL }; ep_actual <= EPISODIO_FINAL; ++ep_actual) {
-                const std::string link_episodio_seleccionado { link_titulo_seleccionado+'/'+std::to_string(ep_actual) };
+
+                EPISODIO_ACTUAL = ep_actual;
+
+                const std::string link_episodio_seleccionado { link_titulo_seleccionado+'/'+std::to_string(EPISODIO_ACTUAL) };
 
                 const std::string respuesta_episodio_seleccionado { consultar_sitio(link_episodio_seleccionado) };
 
@@ -250,7 +280,7 @@ int main(int argc, char *argv[]) {
 
 bool verificar_argumento_numerico(const std::string& arg) {
     try {
-        constexpr auto match_valor_numerico { ctre::match<"[0-9]+"> };
+        constexpr auto match_valor_numerico { ctre::match<"^[0-9]+$"> };
         if (!match_valor_numerico(arg)) {
             std::cerr << "Error: El valor ingresado no es válido.\n";
             return false;
@@ -1028,6 +1058,8 @@ void reproducir(const std::vector<std::string>& links_video_episodio) {
         loop.RunOnce();
     }
 
+    CONTAINER_CONSOLA->DetachAllChildren();
+
     using namespace std::string_literals;
 
     int ultimo_exit_code { 1 };
@@ -1169,7 +1201,18 @@ void reproducir(const std::vector<std::string>& links_video_episodio) {
 
 OpcionReproduccion controlar_opciones_reproduccion() {
 
+    const auto texto_en_tui = [](const std::string& t){
+        return ftxui::Renderer([t]{ return ftxui::paragraph(t); });
+    };
+
     limpiar_consola();
+
+    if (TOTAL_EPISODIOS_ANIME == 1) {
+        CONTAINER_CONSOLA->Add(texto_en_tui("Reproduciendo "+TITULO_SELECCIONADO));
+    } else {
+        CONTAINER_CONSOLA->Add(texto_en_tui("Reproduciendo episodio "+std::to_string(EPISODIO_ACTUAL)+" de "+TITULO_SELECCIONADO));
+    }
+    CONTAINER_CONSOLA->Add(ftxui::Renderer([]{ return ftxui::separator(); }));
 
     int indice_seleccion_opcion {};
     std::vector<std::string> opciones_reproduccion {};
