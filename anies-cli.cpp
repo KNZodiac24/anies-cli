@@ -100,6 +100,8 @@ std::string encodeURIComponent(const std::string& decoded) {
     return oss.str();
 } // No sé hasta qué punto es necesaria esta función en el lugar que se la usa, pero parece que siempre lo hace; así que por si acaso
 
+bool validar_parametro_episodio(int pos, int argc, const std::string& parametro);
+
 bool verificar_argumento_numerico(const std::string& arg);
 
 void actualizar_programa();
@@ -174,39 +176,11 @@ int main(int argc, char *argv[]) {
             return EXIT_SUCCESS;
         }
         if (op == "-e") {
-            if (constexpr auto match_episodio { ctre::match<"^[0-9]+$"> }; static_cast<int>(i+1) < argc && match_episodio(argumentos[i+1])) {
-                if (verificar_argumento_numerico(argumentos[i+1])) {
-                    EPISODIO_ACTUAL = std::stoi(argumentos[i+1]);
-                    argumentos.erase(std::remove(argumentos.begin(), argumentos.end(), argumentos[i+1]), argumentos.cend());
-                    continue;
-                } else {
-                    std::cerr << "Por favor, especifica el número de episodio correctamente.\n\n";
-                    mostrar_ayuda();
-                    return EXIT_FAILURE;
-                }
-            } else if (constexpr auto match_rango { ctre::match<"^[0-9]+\\-[0-9]+$"> }; static_cast<int>(i+1) < argc && match_rango(argumentos[i+1])) {
-                const std::size_t indice_guion { argumentos[i+1].find_first_of('-') };
-                const std::string ep_min { argumentos[i+1].substr(0, indice_guion) };
-                const std::string ep_max { argumentos[i+1].substr(indice_guion+1, argumentos[i+1].size()-1) };
-
-                if (verificar_argumento_numerico(ep_min) && verificar_argumento_numerico(ep_max)) {
-                    EPISODIO_ACTUAL = std::stoi(ep_min);
-                    EPISODIO_FINAL = std::stoi(ep_max);
-                    if (EPISODIO_ACTUAL < EPISODIO_FINAL) {
-                        argumentos.erase(std::remove(argumentos.begin(), argumentos.end(), argumentos[i+1]), argumentos.cend());
-                        continue;
-                    } else {
-                        std::cerr << "Error: El episodio inicial del rango debe ser menor al episodio final.\n";
-                        mostrar_ayuda();
-                        return EXIT_FAILURE;
-                    }
-                } else {
-                    std::cerr << "Por favor, especifica el número de episodio correctamente.\n\n";
-                    mostrar_ayuda();
-                    return EXIT_FAILURE;
-                }
+            if (validar_parametro_episodio(static_cast<int>(i+1), argc, argumentos[i+1])) {
+                argumentos.erase(std::remove(argumentos.begin(), argumentos.end(), argumentos[i+1]), argumentos.cend());
+                continue;
             } else {
-                std::cerr << "Por favor, especifica el número de episodio correctamente.\n\n";
+                std::cerr << "Por favor, especifica el episodio o rango de episodios correctamente.\n\n";
                 mostrar_ayuda();
                 return EXIT_FAILURE;
             }
@@ -277,6 +251,37 @@ int main(int argc, char *argv[]) {
 }
 
 /////// Definiciones ///////
+
+bool validar_parametro_episodio(int pos, int argc, const std::string& parametro) {
+    if (constexpr auto match_episodio { ctre::match<"^[0-9]+$"> }; pos < argc && match_episodio(parametro)) {
+        if (verificar_argumento_numerico(parametro)) {
+            EPISODIO_ACTUAL = std::stoi(parametro);
+            return true;
+        }
+
+        return false;
+    }
+
+    if (constexpr auto match_rango { ctre::match<"^[0-9]+\\-[0-9]+$"> }; pos < argc && match_rango(parametro)) {
+        const std::size_t indice_guion { parametro.find_first_of('-') };
+        const std::string ep_min { parametro.substr(0, indice_guion) };
+        const std::string ep_max { parametro.substr(indice_guion+1, parametro.size()-1) };
+
+        if (verificar_argumento_numerico(ep_min) && verificar_argumento_numerico(ep_max)) {
+            EPISODIO_ACTUAL = std::stoi(ep_min);
+            EPISODIO_FINAL = std::stoi(ep_max);
+
+            if (EPISODIO_ACTUAL < EPISODIO_FINAL) return true;
+
+            std::cerr << "Error: El episodio inicial del rango debe ser menor al episodio final.\n";
+            return false;
+        }
+
+        return false;
+    }
+
+    return false;
+}
 
 bool verificar_argumento_numerico(const std::string& arg) {
     try {
