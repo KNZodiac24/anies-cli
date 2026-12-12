@@ -54,14 +54,14 @@ R"(anies-cli [OPCIONES] [BÚSQUEDA]
 
     OPCIONES:
         Sin argumentos, -h      Mostrar este mensaje de ayuda con las opciones disponibles
-        -e <número>             Especificar un número de episodio a reproducir
+        -e número[-número]      Especificar un episodio o rango de episodios a reproducir
         --dub                   Reproducir la versión con doblaje en vez de la subtitulada
         -v, --version           Mostrar la versión del programa
         -u                      Actualizar el programa a la última versión disponible
 
     Ejemplos de uso:
         anies-cli one piece
-        anies-cli naruto -e 10
+        anies-cli naruto -e 10-14
         anies-cli -e 24 bleach --dub
         anies-cli jujutsu -e 9 kaisen
 
@@ -224,7 +224,6 @@ int main(int argc, char *argv[]) {
             if (opcion_reproduccion == OpcionReproduccion::SELECCIONAR_EPISODIO) seleccionar_episodio(respuesta_titulo_seleccionado);
 
             for (int ep_actual { EPISODIO_ACTUAL }; ep_actual <= EPISODIO_FINAL; ++ep_actual) {
-
                 EPISODIO_ACTUAL = ep_actual;
 
                 const std::string link_episodio_seleccionado { link_titulo_seleccionado+'/'+std::to_string(EPISODIO_ACTUAL) };
