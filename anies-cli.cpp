@@ -644,6 +644,7 @@ void seleccionar_episodio(const std::string& respuesta_titulo_seleccionado) {
     if (!EPISODIO_ACTUAL) {
         if (TOTAL_EPISODIOS_ANIME == 1) {
             EPISODIO_ACTUAL = 1;
+            EPISODIO_FINAL = 1;
             return;
         }
 
